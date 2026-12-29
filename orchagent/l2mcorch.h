@@ -102,6 +102,8 @@ public:
     bool isSuppressionEnabled(string vlan_alias) const;
     void removeMrouterPortFromL2mcEntries(string vlan, string mrouterport,string protocol);
     bool removeL2mcPortMembers(const Port &port, const string &vlan_alias = "");
+    bool detachLagMembers(const Port &lag);
+    void attachLagMembers(const Port &lag);
 
 private:
 

@@ -6242,6 +6242,23 @@ void PortsOrch::doLagMemberTask(Consumer &consumer)
             }
         }
 
+        /* Every change below can change which members the LAG distributes
+         * on; L2mcOrch takes the LAG's L2MC group members out of the chip
+         * before it and makes them again when this entry is done
+         * (L2mcOrch::detachLagMembers: the SAI fixes a LAG member's egress
+         * ports when it is made). */
+        struct LagL2mcRefresh
+        {
+            Port lag;
+            bool detached;
+            LagL2mcRefresh(const Port &l) : lag(l), detached(gL2mcOrch && gL2mcOrch->detachLagMembers(l)) {}
+            ~LagL2mcRefresh()
+            {
+                if (detached)
+                    gL2mcOrch->attachLagMembers(lag);
+            }
+        } l2mcRefresh(lag);
+
         /* Update a LAG member */
         if (op == SET_COMMAND)
         {
